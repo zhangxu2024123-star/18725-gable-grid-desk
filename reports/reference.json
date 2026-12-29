@@ -1,0 +1,350 @@
+{
+  "schema": "gable-grid-verifier-v1",
+  "order": 18725,
+  "title": "Gable & Grid Letterpress Desk - production scheduling feature (medium)",
+  "candidate": "solution/workspace",
+  "node": "C:\\Users\\ZhangXu\\AppData\\Local\\Doubao\\User Data\\sandbox_runtime\\bases\\443d029cf52a32ab98529bf54f395ce1\\node\\node.EXE",
+  "started_utc": "2026-12-29T08:53:22Z",
+  "checks": [
+    {
+      "id": "P01",
+      "group": "pricing",
+      "weight": 1,
+      "title": "tier selection and base + unit arithmetic",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "P02",
+      "group": "pricing",
+      "weight": 1,
+      "title": "bookmark volume discount 5% from 1000 copies",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "P03",
+      "group": "pricing",
+      "weight": 1,
+      "title": "discount applies to bookmark only",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "P04",
+      "group": "pricing",
+      "weight": 1,
+      "title": "rush window classification",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "P05",
+      "group": "pricing",
+      "weight": 1,
+      "title": "rush fee 35% half-up and flat late fee",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "P06",
+      "group": "pricing",
+      "weight": 1,
+      "title": "deposit 50% above $500 else 10%",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "P07",
+      "group": "pricing",
+      "weight": 1,
+      "title": "quote validation and no mutation",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "S10",
+      "group": "stock",
+      "weight": 1,
+      "title": "setStock validation, availability and history",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "S11",
+      "group": "stock",
+      "weight": 1,
+      "title": "batch creation reserves sheets",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "S12",
+      "group": "stock",
+      "weight": 1,
+      "title": "insufficient stock rejects cleanly",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "S13",
+      "group": "stock",
+      "weight": 1,
+      "title": "holds released on cancel/delete, kept on complete",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "S14",
+      "group": "stock",
+      "weight": 1,
+      "title": "negative availability blocks reservations",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "B20",
+      "group": "batch",
+      "weight": 1,
+      "title": "createBatch full record",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "B21",
+      "group": "batch",
+      "weight": 1,
+      "title": "enqueueKey idempotent replay / conflict",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "B22",
+      "group": "batch",
+      "weight": 1,
+      "title": "enqueueKey and appointment validation",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "B23",
+      "group": "batch",
+      "weight": 1,
+      "title": "updateBatch re-balances hold and is atomic",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "B24",
+      "group": "batch",
+      "weight": 1,
+      "title": "update/delete only for queued known batches",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "B25",
+      "group": "batch",
+      "weight": 1,
+      "title": "persistence across restart and defensive copies",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "M30",
+      "group": "press",
+      "weight": 1,
+      "title": "legal press transitions",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "M31",
+      "group": "press",
+      "weight": 1,
+      "title": "illegal transitions refused",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "M32",
+      "group": "press",
+      "weight": 1,
+      "title": "single press occupancy",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "M33",
+      "group": "press",
+      "weight": 1,
+      "title": "work time excludes paused gaps",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "M34",
+      "group": "press",
+      "weight": 1,
+      "title": "cancel reason validation and revision log",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "U40",
+      "group": "undo",
+      "weight": 1,
+      "title": "undo createBatch restores hold and number",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "U41",
+      "group": "undo",
+      "weight": 1,
+      "title": "undo updateBatch restores previous request",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "U42",
+      "group": "undo",
+      "weight": 1,
+      "title": "undo deleteBatch restores batch and hold",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "U43",
+      "group": "undo",
+      "weight": 1,
+      "title": "undo pause/complete/cancel; start refused",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "U44",
+      "group": "undo",
+      "weight": 1,
+      "title": "undo one level; resume can be undone",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "L50",
+      "group": "legacy",
+      "weight": 1,
+      "title": "legacy ledger behaviour preserved",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "H60",
+      "group": "http",
+      "weight": 1,
+      "title": "HTTP production routes end to end",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "H61",
+      "group": "http",
+      "weight": 1,
+      "title": "HTTP error mapping 400/404/409",
+      "passed": true,
+      "status": "pass"
+    },
+    {
+      "id": "H62",
+      "group": "http",
+      "weight": 1,
+      "title": "legacy HTTP routes unchanged",
+      "passed": true,
+      "status": "pass"
+    }
+  ],
+  "verdict": "ACCEPTED",
+  "build": {
+    "node_test_exit": 0,
+    "seconds": 4.9,
+    "tests_total": 32,
+    "tests_ok": 32,
+    "output_tail": " type: 'test'\n  ...\n# Subtest: U42 undo deleteBatch restores the batch and its hold; one level only\nok 26 - U42 undo deleteBatch restores the batch and its hold; one level only\n  ---\n  duration_ms: 47.4867\n  type: 'test'\n  ...\n# Subtest: U43 undo press actions: pause/complete/cancel revert; start cannot be undone\nok 27 - U43 undo press actions: pause/complete/cancel revert; start cannot be undone\n  ---\n  duration_ms: 59.3181\n  type: 'test'\n  ...\n# Subtest: U44 undo is one level deep; start cannot be undone but resume can\nok 28 - U44 undo is one level deep; start cannot be undone but resume can\n  ---\n  duration_ms: 60.5749\n  type: 'test'\n  ...\n# Subtest: L50 legacy ledger behaviour is preserved end to end\nok 29 - L50 legacy ledger behaviour is preserved end to end\n  ---\n  duration_ms: 40.5225\n  type: 'test'\n  ...\n# Subtest: H60 HTTP production routes work through the real local host server\nok 30 - H60 HTTP production routes work through the real local host server\n  ---\n  duration_ms: 226.2738\n  type: 'test'\n  ...\n# Subtest: H61 HTTP error mapping for production routes (400/404/409)\nok 31 - H61 HTTP error mapping for production routes (400/404/409)\n  ---\n  duration_ms: 78.2488\n  type: 'test'\n  ...\n# Subtest: H62 legacy HTTP routes still behave exactly as before\nok 32 - H62 legacy HTTP routes still behave exactly as before\n  ---\n  duration_ms: 3140.0742\n  type: 'test'\n  ...\n1..32\n# tests 32\n# suites 0\n# pass 32\n# fail 0\n# cancelled 0\n# skipped 0\n# todo 0\n# duration_ms 4786.2927\n",
+    "raw_log": "reference.log"
+  },
+  "summary": {
+    "total": 32,
+    "passed": 32,
+    "failed": 0,
+    "not_run": 0,
+    "pass_rate": 1.0,
+    "weighted_score": 1.0,
+    "node_test_exit": 0,
+    "seconds": 5.0,
+    "by_group": {
+      "pricing": {
+        "passed": 7,
+        "total": 7
+      },
+      "stock": {
+        "passed": 5,
+        "total": 5
+      },
+      "batch": {
+        "passed": 6,
+        "total": 6
+      },
+      "press": {
+        "passed": 5,
+        "total": 5
+      },
+      "undo": {
+        "passed": 5,
+        "total": 5
+      },
+      "legacy": {
+        "passed": 1,
+        "total": 1
+      },
+      "http": {
+        "passed": 3,
+        "total": 3
+      }
+    }
+  },
+  "raw_test_results": {
+    "P01 tier selection and base + unit arithmetic": true,
+    "P02 bookmark volume discount is 5% of the subtotal from 1000 copies": true,
+    "P03 discount applies to bookmark only": true,
+    "P04 rush window classification (before/after cutoff, eve, weekend, holiday, blackout)": true,
+    "P05 rush fee is 35% of the discounted subtotal, rounded half up": true,
+    "P06 deposit is 50% above $500.00 total, otherwise 10%": true,
+    "P07 quote validation rejects bad input and never mutates": true,
+    "S10 setStock validates, reports availability and records history": true,
+    "S11 creating a batch reserves sheets = quantity x sheetsPerBatch": true,
+    "S12 insufficient stock rejects cleanly without consuming a batch number or hold": true,
+    "S13 holds are released on cancel/delete and kept on completion": true,
+    "S14 lowering on-hand below holds blocks new reservations until restocked": true,
+    "B20 createBatch builds the full documented batch record": true,
+    "B21 enqueueKey replay is idempotent; different request with same key conflicts": true,
+    "B22 enqueueKey and appointment validation": true,
+    "B23 updateBatch rewrites a queued batch and re-balances its paper hold": true,
+    "B24 updateBatch / deleteBatch only work on queued batches and known ids": true,
+    "B25 state survives a restart and returned objects cannot mutate the store": true,
+    "M30 legal press transitions walk the status graph": true,
+    "M31 illegal transitions and unknown actions are refused": true,
+    "M32 one press: a second batch cannot start while another is running or paused": true,
+    "M33 work time counts only press time, never paused gaps": true,
+    "M34 cancel reason validation and revision log entries": true,
+    "U40 undo createBatch removes the batch, releases its hold and restores the number": true,
+    "U41 undo updateBatch restores the previous request, hold and revision": true,
+    "U42 undo deleteBatch restores the batch and its hold; one level only": true,
+    "U43 undo press actions: pause/complete/cancel revert; start cannot be undone": true,
+    "U44 undo is one level deep; start cannot be undone but resume can": true,
+    "L50 legacy ledger behaviour is preserved end to end": true,
+    "H60 HTTP production routes work through the real local host server": true,
+    "H61 HTTP error mapping for production routes (400/404/409)": true,
+    "H62 legacy HTTP routes still behave exactly as before": true
+  },
+  "finished_utc": "2026-12-29T08:53:27Z"
+}

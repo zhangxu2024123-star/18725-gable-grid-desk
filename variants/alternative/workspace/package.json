@@ -1,0 +1,16 @@
+{
+  "name": "gable-grid-letterpress-desk",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Gable & Grid Letterpress Desk - an offline print-shop job and production workstation (fictional training benchmark).",
+  "main": "src/electron/main.cjs",
+  "license": "UNLICENSED",
+  "scripts": {
+    "start": "electron .",
+    "serve": "node tools/serve.cjs",
+    "test": "node --test test/*.test.cjs"
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

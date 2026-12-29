@@ -1,0 +1,866 @@
+diff --git a/solution/workspace/src/core/batches.cjs b/solution/workspace/src/core/batches.cjs
+new file mode 100644
+index 0000000..66557be
+--- /dev/null
++++ b/solution/workspace/src/core/batches.cjs
+@@ -0,0 +1,339 @@
++'use strict';
++
++/**
++ * Production scheduling: print batches, the press state machine, the paper
++ * ledger and undo. Functions either read state or work on a draft document
++ * supplied by the Desk's single atomic commit.
++ *
++ * Status graph (all other transitions are illegal):
++ *   queued      -> in_progress | cancelled
++ *   in_progress -> paused | completed | cancelled
++ *   paused      -> in_progress | cancelled
++ *   completed   -> (terminal)
++ *   cancelled   -> (terminal)
++ */
++const { AppError } = require('./errors.cjs');
++const { PAPER_STOCKS, getTemplate } = require('./catalog.cjs');
++const { formatLocal } = require('./time.cjs');
++const { quoteBatch, rushWindowAt, buildCalendar } = require('./pricing.cjs');
++
++const STATUSES = Object.freeze(['queued', 'in_progress', 'paused', 'completed', 'cancelled']);
++const HOLDING_STATUSES = Object.freeze(['queued', 'in_progress', 'paused']);
++const ALLOWED = Object.freeze({
++  queued: Object.freeze(['in_progress', 'cancelled']),
++  in_progress: Object.freeze(['paused', 'completed', 'cancelled']),
++  paused: Object.freeze(['in_progress', 'cancelled']),
++  completed: Object.freeze([]),
++  cancelled: Object.freeze([]),
++});
++const ACTION_TARGET = Object.freeze({
++  start: 'in_progress',
++  pause: 'paused',
++  resume: 'in_progress',
++  complete: 'completed',
++  cancel: 'cancelled',
++});
++const ACTION_FROM = Object.freeze({
++  start: Object.freeze(['queued']),
++  pause: Object.freeze(['in_progress']),
++  resume: Object.freeze(['paused']),
++  complete: Object.freeze(['in_progress']),
++  cancel: Object.freeze(['queued', 'in_progress', 'paused']),
++});
++const DEFAULT_RUN_MINUTES = 120;
++const MAX_RUN_MINUTES = 480;
++const UNDOABLE_TYPES = Object.freeze(['batch.created', 'batch.updated', 'batch.deleted', 'batch.transition']);
++
++function clone(value) {
++  return JSON.parse(JSON.stringify(value));
++}
++
++function normalizeKey(value, field) {
++  const name = field || 'enqueueKey';
++  if (typeof value !== 'string') throw new AppError('VALIDATION', `${name} is required.`);
++  const key = value.trim();
++  if (key === '' || key.length > 80) throw new AppError('VALIDATION', `${name} must be 1-80 characters.`);
++  return key;
++}
++
++function stockEntry(doc, paper) {
++  if (!doc.stock[paper]) doc.stock[paper] = { onHand: 0, reserved: 0 };
++  const entry = doc.stock[paper];
++  if (!Number.isFinite(entry.onHand)) entry.onHand = 0;
++  if (!Number.isFinite(entry.reserved)) entry.reserved = 0;
++  return entry;
++}
++
++function isHolding(status) {
++  return HOLDING_STATUSES.includes(status);
++}
++
++function reserve(doc, paper, sheets) {
++  const entry = stockEntry(doc, paper);
++  const available = entry.onHand - entry.reserved;
++  if (available < sheets) {
++    throw new AppError('INSUFFICIENT_STOCK', `Not enough ${paper} stock: ${sheets} sheets needed, ${available} available.`, { paper, needed: sheets, available });
++  }
++  entry.reserved += sheets;
++}
++
++function release(doc, paper, sheets) {
++  const entry = stockEntry(doc, paper);
++  entry.reserved = Math.max(0, Math.floor(entry.reserved - sheets));
++}
++
++/**
++ * Work elapsed on a batch as of `atMs`, in milliseconds.
++ * Time on the press between a start/resume and the next pause/completion is
++ * work and is never lost; time spent paused is not work. Accrued work can
++ * exceed the booked run time if the press overruns — it is capped only by the
++ * time actually spent on the press (floored at zero if the clock went back).
++ */
++function workElapsed(batch, atMs) {
++  const running = batch.work.startedAtMs !== null;
++  const open = running ? Math.max(0, atMs - batch.work.startedAtMs) : 0;
++  return Math.max(0, batch.work.accumulatedMs + open);
++}
++
++function appointmentOf(doc, input, receivedAt) {
++  const appt = input && input.appointment;
++  if (!appt) return { startAt: receivedAt, runMinutes: DEFAULT_RUN_MINUTES };
++  if (!Number.isFinite(appt.startAt)) throw new AppError('VALIDATION', 'appointment.startAt must be epoch milliseconds.');
++  const minutes = appt.runMinutes === undefined ? DEFAULT_RUN_MINUTES : appt.runMinutes;
++  if (!Number.isInteger(minutes) || minutes < 5 || minutes > MAX_RUN_MINUTES) {
++    throw new AppError('VALIDATION', `appointment.runMinutes must be a whole number from 5 to ${MAX_RUN_MINUTES}.`);
++  }
++  return { startAt: appt.startAt, runMinutes: minutes };
++}
++
++function priceInputOf(input) {
++  return {
++    templateId: input.templateId,
++    quantity: input.quantity,
++    paper: input.paper === undefined ? PAPER_STOCKS[0] : input.paper,
++    rush: input.rush === undefined ? false : input.rush,
++  };
++}
++
++/** Quote a prospective batch as it would be received at `nowMs`. */
++function quoteFor(doc, nowMs, input) {
++  return quoteBatch(priceInputOf(input || {}), { receivedAt: nowMs });
++}
++
++function createBatch(doc, input, nowMs) {
++  input = input || {};
++  const priceInput = priceInputOf(input);
++  const quote = quoteBatch(priceInput, { receivedAt: nowMs });
++  const enqueueKey = normalizeKey(input.enqueueKey);
++  const existing = doc.batches.find((b) => b.enqueueKey === enqueueKey);
++  if (existing) {
++    const same = existing.templateId === quote.templateId && existing.quantity === quote.quantity
++      && existing.paper === quote.paper && existing.rush === quote.rush;
++    if (!same) {
++      throw new AppError('IDEMPOTENCY_CONFLICT', `Enqueue key "${enqueueKey}" is already used by ${existing.id} for a different batch request.`, { batchId: existing.id });
++    }
++    return { batch: clone(existing), created: false, replayed: true };
++  }
++  const appointment = appointmentOf(doc, input, nowMs);
++  reserve(doc, quote.paper, quote.sheets);
++  const number = doc.nextBatchNumber;
++  doc.nextBatchNumber = number + 1;
++  const stamp = formatLocal(nowMs);
++  const batch = {
++    id: `B-${100 + number}`,
++    batchNumber: number,
++    enqueueKey,
++    templateId: quote.templateId,
++    templateName: quote.templateName,
++    quantity: quote.quantity,
++    paper: quote.paper,
++    rush: quote.rush,
++    receivedAt: quote.receivedAt,
++    receivedAtText: quote.receivedAtText,
++    calendar: buildCalendar(nowMs),
++    sheets: quote.sheets,
++    status: 'queued',
++    createdAtMs: nowMs,
++    createdAt: stamp,
++    updatedAtMs: nowMs,
++    updatedAt: stamp,
++    revision: 1,
++    completedAtMs: null,
++    completedAt: null,
++    cancelledAtMs: null,
++    cancelledAt: null,
++    cancelReason: null,
++    appointment,
++    work: { accumulatedMs: 0, startedAtMs: null },
++    breaks: [],
++    revisionLog: [{ revision: 1, status: 'queued', action: 'create', atMs: nowMs, at: stamp }],
++  };
++  doc.batches.push(batch);
++  return { batch: clone(batch), created: true, replayed: false };
++}
++
++/** Immutable quote inputs of a stored batch, for re-pricing at receipt time. */
++function quoteInputOf(batch) {
++  return { templateId: batch.templateId, quantity: batch.quantity, paper: batch.paper, rush: batch.rush };
++}
++
++/** Re-price a stored batch exactly as it was quoted when received. */
++function priceStored(batch) {
++  return quoteBatch(quoteInputOf(batch), { receivedAt: batch.receivedAt, calendar: batch.calendar });
++}
++
++function describe(batch) {
++  return `${batch.id} ${batch.templateName} ×${batch.quantity} on ${batch.paper}`;
++}
++
++/**
++ * Validate and apply one press action on a draft document. Returns the updated
++ * batch (a copy) and the previous status. `payload.reason` may accompany cancel.
++ */
++function transition(doc, id, action, nowMs, payload) {
++  payload = payload || {};
++  const target = ACTION_TARGET[action];
++  if (!target) throw new AppError('VALIDATION', `Unknown press action "${String(action)}". Use start, pause, resume, complete or cancel.`);
++  const index = doc.batches.findIndex((b) => b.id === id);
++  if (index < 0) throw new AppError('UNKNOWN_BATCH', `No print batch with id "${String(id)}".`);
++  const batch = doc.batches[index];
++  if (!ACTION_FROM[action].includes(batch.status) || !ALLOWED[batch.status].includes(target)) {
++    throw new AppError('ILLEGAL_TRANSITION', `${batch.id} cannot ${action} while it is ${batch.status}.`, { from: batch.status, action, to: target });
++  }
++  const from = batch.status;
++  if (action === 'start') {
++    const busy = doc.batches.find((b) => b.id !== batch.id && (b.status === 'in_progress' || b.status === 'paused'));
++    if (busy) {
++      throw new AppError('ILLEGAL_TRANSITION', `The press is occupied by ${busy.id}; finish or cancel it before starting ${batch.id}.`, { from, action, to: target, occupant: busy.id });
++    }
++    batch.work.startedAtMs = nowMs;
++  } else if (action === 'resume') {
++    batch.work.startedAtMs = nowMs;
++    batch.breaks[batch.breaks.length - 1].toMs = nowMs;
++  } else if (action === 'pause') {
++    batch.work.accumulatedMs = workElapsed(batch, nowMs);
++    batch.work.startedAtMs = null;
++    batch.breaks.push({ atMs: nowMs, at: formatLocal(nowMs) });
++  } else if (action === 'complete') {
++    batch.work.accumulatedMs = workElapsed(batch, nowMs);
++    batch.work.startedAtMs = null;
++    batch.completedAtMs = nowMs;
++    batch.completedAt = formatLocal(nowMs);
++  } else if (action === 'cancel') {
++    batch.work.accumulatedMs = workElapsed(batch, nowMs);
++    batch.work.startedAtMs = null;
++    batch.cancelledAtMs = nowMs;
++    batch.cancelledAt = formatLocal(nowMs);
++    let reason = payload.reason;
++    if (reason !== undefined && reason !== null) {
++      if (typeof reason !== 'string') throw new AppError('VALIDATION', 'Cancellation reason must be text.');
++      reason = reason.trim();
++      if (reason.length > 200) throw new AppError('VALIDATION', 'Cancellation reason must be at most 200 characters.');
++      batch.cancelReason = reason === '' ? null : reason;
++    }
++    release(doc, batch.paper, batch.sheets);
++  }
++  batch.status = target;
++  batch.updatedAtMs = nowMs;
++  batch.updatedAt = formatLocal(nowMs);
++  batch.revision += 1;
++  batch.revisionLog.push({ revision: batch.revision, status: target, action, atMs: nowMs, at: batch.updatedAt });
++  return { batch: clone(batch), from, to: target };
++}
++
++/** Structural edit of a queued batch. Releases its hold and reserves for the new request. */
++function updateBatch(doc, id, patch, nowMs) {
++  patch = patch || {};
++  const index = doc.batches.findIndex((b) => b.id === id);
++  if (index < 0) throw new AppError('UNKNOWN_BATCH', `No print batch with id "${String(id)}".`);
++  const batch = doc.batches[index];
++  if (batch.status !== 'queued') {
++    throw new AppError('ILLEGAL_TRANSITION', `${batch.id} can only be edited while queued (it is ${batch.status}).`, { from: batch.status, action: 'edit' });
++  }
++  const next = {
++    templateId: patch.templateId === undefined ? batch.templateId : patch.templateId,
++    quantity: patch.quantity === undefined ? batch.quantity : patch.quantity,
++    paper: patch.paper === undefined ? batch.paper : patch.paper,
++    rush: patch.rush === undefined ? batch.rush : patch.rush,
++  };
++  const enqueueKey = patch.enqueueKey === undefined ? batch.enqueueKey : normalizeKey(patch.enqueueKey);
++  if (enqueueKey !== batch.enqueueKey && doc.batches.some((b) => b.id !== batch.id && b.enqueueKey === enqueueKey)) {
++    throw new AppError('IDEMPOTENCY_CONFLICT', `Enqueue key "${enqueueKey}" is already used by another batch.`, { batchId: id });
++  }
++  const template = getTemplate(next.templateId);
++  if (!template) throw new AppError('UNKNOWN_TEMPLATE', `No print template with id "${String(next.templateId)}".`);
++  if (!Number.isInteger(next.quantity) || next.quantity < 1 || next.quantity > template.maxQty) {
++    throw new AppError('VALIDATION', `Quantity for ${template.name} must be a whole number from 1 to ${template.maxQty}.`);
++  }
++  if (!PAPER_STOCKS.includes(next.paper)) throw new AppError('VALIDATION', `Paper must be one of: ${PAPER_STOCKS.join(', ')}.`);
++  if (typeof next.rush !== 'boolean') throw new AppError('VALIDATION', 'rush must be true or false.');
++  const appointment = patch.appointment === undefined
++    ? batch.appointment
++    : appointmentOf(doc, { appointment: patch.appointment }, batch.receivedAt);
++  const sheets = next.quantity * template.sheetsPerBatch;
++  // The draft is discarded if anything throws, so a failed edit cannot leak a hold.
++  release(doc, batch.paper, batch.sheets);
++  reserve(doc, next.paper, sheets);
++  const stamp = formatLocal(nowMs);
++  batch.templateId = template.id;
++  batch.templateName = template.name;
++  batch.quantity = next.quantity;
++  batch.paper = next.paper;
++  batch.rush = next.rush;
++  batch.sheets = sheets;
++  batch.enqueueKey = enqueueKey;
++  batch.appointment = appointment;
++  batch.updatedAtMs = nowMs;
++  batch.updatedAt = stamp;
++  batch.revision += 1;
++  batch.revisionLog.push({ revision: batch.revision, status: batch.status, action: 'edit', atMs: nowMs, at: stamp });
++  return { batch: clone(batch) };
++}
++
++/** Delete a queued batch and release its hold. */
++function deleteBatch(doc, id) {
++  const index = doc.batches.findIndex((b) => b.id === id);
++  if (index < 0) throw new AppError('UNKNOWN_BATCH', `No print batch with id "${String(id)}".`);
++  const batch = doc.batches[index];
++  if (batch.status !== 'queued') {
++    throw new AppError('ILLEGAL_TRANSITION', `${batch.id} can only be deleted while queued (it is ${batch.status}).`, { from: batch.status, action: 'delete' });
++  }
++  release(doc, batch.paper, batch.sheets);
++  doc.batches.splice(index, 1);
++  return { deleted: clone(batch) };
++}
++
++/** Put a previously deleted batch back, subject to stock and enqueue-key rules. */
++function restoreBatch(doc, batch) {
++  if (doc.batches.some((b) => b.id === batch.id || b.enqueueKey === batch.enqueueKey)) {
++    throw new AppError('UNDO_NOT_POSSIBLE', `${batch.id} cannot be restored: its id or enqueue key is in use.`);
++  }
++  reserve(doc, batch.paper, batch.sheets);
++  doc.batches.push(clone(batch));
++}
++
++module.exports = {
++  STATUSES,
++  ALLOWED,
++  ACTION_TARGET,
++  ACTION_FROM,
++  HOLDING_STATUSES,
++  DEFAULT_RUN_MINUTES,
++  MAX_RUN_MINUTES,
++  UNDOABLE_TYPES,
++  clone,
++  normalizeKey,
++  isHolding,
++  reserve,
++  release,
++  quoteFor,
++  quoteInputOf,
++  priceStored,
++  createBatch,
++  workElapsed,
++  transition,
++  updateBatch,
++  deleteBatch,
++  restoreBatch,
++  describe,
++};
+diff --git a/initial/workspace/src/core/desk.cjs b/solution/workspace/src/core/desk.cjs
+index 2d0f14c..ff75b17 100644
+--- a/initial/workspace/src/core/desk.cjs
++++ b/solution/workspace/src/core/desk.cjs
+@@ -6,18 +6,38 @@
+  * One Desk owns one JsonStore. Every command validates its input, applies the
+  * change to a draft document inside a single atomic commit, and appends a
+  * human-readable ledger entry. Timestamps come only from the injected clock.
++ *
++ * Production scheduling (batches) is layered on top of the legacy ledger:
++ * batches live in doc.batches, paper holds in doc.stock[paper].reserved and
++ * appointments in doc.appointments. No command touches the JSON store itself
++ * except through JsonStore.commit.
+  */
+ const { AppError } = require('./errors.cjs');
+ const { JsonStore } = require('./store.cjs');
++const { PAPER_STOCKS } = require('./catalog.cjs');
+ const { formatLocal } = require('./time.cjs');
+ const ledger = require('./ledger.cjs');
++const batches = require('./batches.cjs');
+ 
+ function dollars(cents) {
+   return `$${(cents / 100).toFixed(2)}`;
+ }
+ 
+-function clone(value) {
+-  return JSON.parse(JSON.stringify(value));
++function snapshotProduction(doc) {
++  return {
++    batches: batches.clone(doc.batches),
++    reserved: Object.fromEntries(PAPER_STOCKS.map((p) => [p, (doc.stock[p] && doc.stock[p].reserved) || 0])),
++    nextBatchNumber: doc.nextBatchNumber,
++  };
++}
++
++function restoreProduction(doc, snap) {
++  doc.batches = batches.clone(snap.batches);
++  for (const p of PAPER_STOCKS) {
++    if (!doc.stock[p]) doc.stock[p] = { onHand: 0, reserved: 0 };
++    doc.stock[p].reserved = (snap.reserved && snap.reserved[p]) || 0;
++  }
++  doc.nextBatchNumber = snap.nextBatchNumber;
+ }
+ 
+ class Desk {
+@@ -31,6 +51,28 @@ class Desk {
+     options = options || {};
+     this.clock = typeof options.clock === 'function' ? options.clock : () => Date.now();
+     this.store = options.store || new JsonStore(options.file, { clock: this.clock });
++    this._ensureProductionShape();
++  }
++
++  _ensureProductionShape() {
++    const doc = this.store.data;
++    this._ensureShape(doc);
++  }
++
++  _ensureShape(doc) {
++    if (!doc.appointments || typeof doc.appointments !== 'object' || Array.isArray(doc.appointments)) doc.appointments = {};
++    if (!Number.isInteger(doc.nextBatchNumber) || doc.nextBatchNumber < 1) doc.nextBatchNumber = 1;
++    if (typeof doc.undo === 'undefined') doc.undo = null;
++    if (!doc.stock || typeof doc.stock !== 'object') doc.stock = {};
++    for (const paper of PAPER_STOCKS) {
++      const entry = doc.stock[paper];
++      if (!entry || typeof entry !== 'object') doc.stock[paper] = { onHand: 0, reserved: 0 };
++      else {
++        if (!Number.isFinite(entry.onHand)) entry.onHand = 0;
++        if (!Number.isFinite(entry.reserved)) entry.reserved = 0;
++      }
++    }
++    return doc;
+   }
+ 
+   now() {
+@@ -47,16 +89,15 @@ class Desk {
+   /** Create a print job in the ledger. */
+   createJob(input) {
+     const nowMs = this.now();
+-    const event = this.store.commit((doc) => {
++    return this.store.commit((doc) => {
+       const result = ledger.createJob(doc, input, nowMs);
+       if (result.created) {
+         const j = result.job;
+         this._append(doc, 'job.created', `${j.id} ${j.customer} — ${j.templateName} ×${j.quantity}, ${dollars(j.price.totalCents)}`, nowMs);
++        doc.updatedAt = new Date(nowMs).toISOString();
+       }
+-      doc.updatedAt = new Date(nowMs).toISOString();
+       return result;
+     });
+-    return event;
+   }
+ 
+   /** Withdraw an open print job. */
+@@ -95,18 +136,187 @@ class Desk {
+     return { ticket };
+   }
+ 
++  // ------------------------------------------------------------- paper stock
++  /**
++   * Set the absolute sheet count on hand for one paper stock. Holds are never
++   * changed here; a lower on-hand count may push available stock negative,
++   * which blocks new reservations until more paper is received.
++   */
++  setStock(paper, onHand) {
++    if (!PAPER_STOCKS.includes(paper)) throw new AppError('VALIDATION', `Paper must be one of: ${PAPER_STOCKS.join(', ')}.`);
++    if (!Number.isInteger(onHand) || onHand < 0) throw new AppError('VALIDATION', 'onHand must be a whole number of sheets, zero or more.');
++    const nowMs = this.now();
++    return this.store.commit((doc) => {
++      this._ensureShape(doc);
++      const entry = doc.stock[paper];
++      const previous = entry.onHand;
++      entry.onHand = onHand;
++      this._append(doc, 'stock.adjusted', `${paper} on hand ${previous} → ${onHand} sheets`, nowMs);
++      doc.updatedAt = new Date(nowMs).toISOString();
++      return { paper, onHand, reserved: entry.reserved, available: entry.onHand - entry.reserved };
++    });
++  }
++
++  // -------------------------------------------------------------- production
++  /** Price a prospective batch at the desk's current clock. Never mutates. */
++  quoteBatch(input) {
++    const doc = this._ensureShape(this.store.snapshot());
++    return batches.quoteFor(doc, this.now(), input);
++  }
++
++  /** Enqueue a new print batch. Idempotent per enqueueKey. */
++  createBatch(input) {
++    const nowMs = this.now();
++    let replay = null;
++    const result = this.store.commit((doc) => {
++      this._ensureShape(doc);
++      const before = snapshotProduction(doc);
++      const made = batches.createBatch(doc, input, nowMs);
++      if (!made.created) {
++        replay = made;
++        return made;
++      }
++      const quote = batches.priceStored(made.batch);
++      this._append(doc, 'batch.created', `${made.batch.id} queued · ${describeBatch(made.batch)} · ${dollars(quote.totalCents)}`, nowMs);
++      doc.updatedAt = new Date(nowMs).toISOString();
++      doc.undo = { type: 'batch.created', batchId: made.batch.id, atMs: nowMs, before };
++      return made;
++    });
++    if (replay) return { batch: { ...replay.batch, quote: batches.priceStored(replay.batch) }, created: false, replayed: true };
++    const quote = batches.priceStored(result.batch);
++    return { batch: { ...result.batch, quote }, created: true, replayed: false };
++  }
++
++  /** Edit a queued batch. */
++  updateBatch(id, patch) {
++    const nowMs = this.now();
++    const updated = this.store.commit((doc) => {
++      this._ensureShape(doc);
++      const before = snapshotProduction(doc);
++      const result = batches.updateBatch(doc, id, patch, nowMs);
++      this._append(doc, 'batch.updated', `${id} revised to ${result.batch.templateName} ×${result.batch.quantity} on ${result.batch.paper}`, nowMs);
++      doc.updatedAt = new Date(nowMs).toISOString();
++      doc.undo = { type: 'batch.updated', batchId: id, atMs: nowMs, before };
++      return result.batch;
++    });
++    return { batch: { ...updated, quote: batches.priceStored(updated) } };
++  }
++
++  /** Delete a queued batch and release its paper hold. */
++  deleteBatch(id) {
++    const nowMs = this.now();
++    const deleted = this.store.commit((doc) => {
++      this._ensureShape(doc);
++      const before = snapshotProduction(doc);
++      const result = batches.deleteBatch(doc, id);
++      this._append(doc, 'batch.deleted', `${id} deleted and its paper hold released`, nowMs);
++      doc.updatedAt = new Date(nowMs).toISOString();
++      doc.undo = { type: 'batch.deleted', batchId: id, atMs: nowMs, before };
++      return result.deleted;
++    });
++    return { deleted };
++  }
++
++  /**
++   * One press action: 'start' | 'pause' | 'resume' | 'complete' | 'cancel'.
++   * `payload.reason` is only meaningful for cancel.
++   */
++  transitionBatch(id, action, payload) {
++    const nowMs = this.now();
++    const result = this.store.commit((doc) => {
++      this._ensureShape(doc);
++      const before = snapshotProduction(doc);
++      const out = batches.transition(doc, id, action, nowMs, payload);
++      const stamps = { start: 'started', pause: 'paused', resume: 'resumed', complete: 'completed', cancel: 'cancelled' };
++      const label = stamps[action] || action;
++      let extra = '';
++      if (action === 'cancel' && out.batch.cancelReason) extra = ` (${out.batch.cancelReason})`;
++      this._append(doc, 'batch.transition', `${id} ${label} · ${describeBatch(out.batch)}${extra}`, nowMs);
++      doc.updatedAt = new Date(nowMs).toISOString();
++      doc.undo = { type: 'batch.transition', batchId: id, from: out.from, to: out.to, atMs: nowMs, before };
++      return out;
++    });
++    const batch = { ...result.batch, quote: batches.priceStored(result.batch) };
++    return { batch, from: result.from, to: result.to };
++  }
++
++  /**
++   * Undo the most recent undoable production command. The whole production
++   * slice (batches, paper holds, next batch number) returns to its exact
++   * pre-command values. One level only: the slot is consumed by undo.
++   *
++   * Refusals:
++   *  - nothing recorded             -> NOTHING_TO_UNDO
++   *  - created/updated batch no longer queued, or changed again -> UNDO_NOT_POSSIBLE
++   *  - undoing a 'start' (queued -> in_progress) -> UNDO_NOT_POSSIBLE (press has run)
++   *  - transitioned batch has moved on since -> UNDO_NOT_POSSIBLE
++   */
++  undo() {
++    const nowMs = this.now();
++    const look = this.store.snapshot();
++    const undo = look.undo;
++    if (!undo) throw new AppError('NOTHING_TO_UNDO', 'There is no production change to undo.');
++    const done = this.store.commit((doc) => {
++      this._ensureShape(doc);
++      const u = doc.undo;
++      if (!u) throw new AppError('NOTHING_TO_UNDO', 'There is no production change to undo.');
++      const current = doc.batches.find((b) => b.id === u.batchId) || null;
++      if (u.type === 'batch.created') {
++        if (!current) throw new AppError('UNDO_NOT_POSSIBLE', `${u.batchId} no longer exists.`);
++        if (current.status !== 'queued') throw new AppError('UNDO_NOT_POSSIBLE', `${u.batchId} has already left the queue and can no longer be undone.`);
++      } else if (u.type === 'batch.updated') {
++        if (!current) throw new AppError('UNDO_NOT_POSSIBLE', `${u.batchId} no longer exists.`);
++        if (current.status !== 'queued') throw new AppError('UNDO_NOT_POSSIBLE', `${u.batchId} has already left the queue and can no longer be reverted.`);
++      } else if (u.type === 'batch.deleted') {
++        if (current) throw new AppError('UNDO_NOT_POSSIBLE', `${u.batchId} already exists again; nothing to restore.`);
++        const restored = u.before.batches.find((b) => b.id === u.batchId);
++        if (!restored) throw new AppError('UNDO_NOT_POSSIBLE', `${u.batchId} is missing from the undo record.`);
++        if (doc.batches.some((b) => b.enqueueKey === restored.enqueueKey)) {
++          throw new AppError('UNDO_NOT_POSSIBLE', `Enqueue key "${restored.enqueueKey}" has been reused by another batch.`);
++        }
++      } else if (u.type === 'batch.transition') {
++        if (!current) throw new AppError('UNDO_NOT_POSSIBLE', `${u.batchId} no longer exists.`);
++        if (current.status !== u.to) throw new AppError('UNDO_NOT_POSSIBLE', `${u.batchId} has changed again since; undo only reverts the latest press action.`);
++        if (u.from === 'queued' && u.to === 'in_progress') {
++          throw new AppError('UNDO_NOT_POSSIBLE', 'The press has already started this batch; pause or cancel it instead.');
++        }
++      } else {
++        throw new AppError('UNDO_NOT_POSSIBLE', 'The last change cannot be undone.');
++      }
++      restoreProduction(doc, u.before);
++      this._append(doc, 'batch.undone', `${u.batchId} ${u.type.replace('batch.', '')} undone`, nowMs);
++      doc.undo = null;
++      doc.updatedAt = new Date(nowMs).toISOString();
++      return { batchId: u.batchId, undoneType: u.type };
++    });
++    const after = this._ensureShape(this.store.snapshot());
++    const batch = after.batches.find((b) => b.id === done.batchId);
++    return { ...done, batch: batch ? { ...batch, quote: batches.priceStored(batch) } : null };
++  }
++
+   // ------------------------------------------------------------------ reads
+   /** Full operator view of the desk. Always a deep copy. */
+   getState() {
+-    const doc = this.store.snapshot();
++    const doc = this._ensureShape(this.store.snapshot());
++    const nowMs = this.now();
++    const batchesOut = doc.batches.map((b) => ({ ...b, quote: batches.priceStored(b) }));
+     return {
+       nextJobNumber: doc.nextJobNumber,
+       jobs: doc.jobs,
+       tickets: doc.tickets,
+-      batches: doc.batches,
++      batches: batchesOut,
+       stock: doc.stock,
++      stockList: PAPER_STOCKS.map((paper) => ({
++        paper,
++        onHand: doc.stock[paper].onHand,
++        reserved: doc.stock[paper].reserved,
++        available: doc.stock[paper].onHand - doc.stock[paper].reserved,
++      })),
++      appointments: doc.appointments,
+       history: doc.history,
++      undo: doc.undo ? { type: doc.undo.type, batchId: doc.undo.batchId, atMs: doc.undo.atMs } : null,
+       updatedAt: doc.updatedAt,
++      now: nowMs,
+     };
+   }
+ 
+@@ -115,10 +325,21 @@ class Desk {
+     if (!job) throw new AppError('UNKNOWN_JOB', `No print job with id "${String(id)}".`);
+     return job;
+   }
++
++  getBatch(id) {
++    const doc = this.store.snapshot();
++    const batch = doc.batches.find((b) => b.id === id);
++    if (!batch) throw new AppError('UNKNOWN_BATCH', `No print batch with id "${String(id)}".`);
++    return { ...batch, quote: batches.priceStored(batch) };
++  }
++}
++
++function describeBatch(batch) {
++  return `${batch.templateName} ×${batch.quantity} on ${batch.paper}${batch.rush ? ' (rush)' : ''}`;
+ }
+ 
+ function createDesk(options) {
+   return new Desk(options);
+ }
+ 
+-module.exports = { Desk, createDesk, dollars };
++module.exports = { Desk, createDesk, dollars };
+\ No newline at end of file
+diff --git a/solution/workspace/src/core/pricing.cjs b/solution/workspace/src/core/pricing.cjs
+new file mode 100644
+index 0000000..d0d19e5
+--- /dev/null
++++ b/solution/workspace/src/core/pricing.cjs
+@@ -0,0 +1,165 @@
++'use strict';
++
++/**
++ * Production pricing for print batches.
++ *
++ * Pure functions, integer USD cents, explicit half-up rounding. The shop
++ * calendar is derived from the received timestamp, written as shop-local wall
++ * time and converted to a plain epoch number by time.cjs, so the host
++ * timezone never influences a quote. TASK.md §4 is the authoritative contract.
++ */
++const { AppError } = require('./errors.cjs');
++const { PAPER_STOCKS, getTemplate } = require('./catalog.cjs');
++const { formatLocal, weekday, dateKey } = require('./time.cjs');
++
++const RULES = Object.freeze({
++  rushRateBps: 3500, // 35.00 % of the discounted subtotal, rounded half up
++  lateFeeCents: 900, // flat late-desk fee when rush is requested outside a rush window
++  discount: Object.freeze({ templateId: 'bookmark', minQuantity: 1000, bps: 500 }), // 5.00 % on the subtotal
++  deposit: Object.freeze({ thresholdCents: 50000, standardBps: 1000, highValueBps: 5000 }),
++  cutoffHour: 16,
++  eveMonthDay: '12-24',
++  eveCutoffHour: 14,
++  blackoutStartMonthDay: '12-27',
++  /// Nationally observed closure days, as month-day strings (shop local).
++  closedHolidays: Object.freeze(['01-01', '07-05', '11-11', '12-25', '12-26']),
++});
++
++function at(y, mo, d, h, mi) {
++  return Date.UTC(y, mo - 1, d, h || 0, mi || 0, 0, 0);
++}
++
++function inRange(ms, range) {
++  return ms >= range.start && ms < range.end;
++}
++
++/**
++ * Shop calendar for a batch received at `atMs`: the calendar year of the
++ * received timestamp. The winter blackout is Dec 27 of that year through
++ * Jan 1 inclusive (i.e. until Jan 2 00:00).
++ */
++function buildCalendar(atMs) {
++  if (!Number.isFinite(atMs)) throw new AppError('VALIDATION', 'A received timestamp is required to build the shop calendar.');
++  const y = new Date(atMs).getUTCFullYear();
++  return {
++    year: y,
++    at: atMs,
++    atText: formatLocal(atMs),
++    closedHolidays: RULES.closedHolidays.map((s) => `${y}-${s}`),
++    eveWindow: { start: at(y, 12, 24, 0, 0), end: at(y, 12, 24, RULES.eveCutoffHour, 0) },
++    closedWindow: { start: at(y, 12, 27, 0, 0), end: at(y + 1, 1, 2, 0, 0) },
++  };
++}
++
++/**
++ * Classify the rush window at `atMs` against a calendar. Exactly one of:
++ *   blackout        Dec 27 00:00 <= t < Jan 2 00:00
++ *   holiday_closed  a listed holiday date outside the blackout
++ *   weekend         Saturday or Sunday
++ *   after_cutoff    business day at/after 16:00 (or at/after 14:00 on Dec 24)
++ *   before_cutoff   rush-eligible
++ * Precedence follows the list above.
++ */
++function rushWindowAt(atMs, calendar) {
++  if (!calendar || typeof calendar !== 'object') throw new AppError('VALIDATION', 'A shop calendar is required to evaluate rush eligibility.');
++  if (!Number.isFinite(atMs)) throw new AppError('VALIDATION', 'A timestamp is required to evaluate rush eligibility.');
++  const wd = weekday(atMs);
++  const date = dateKey(atMs);
++  const hour = new Date(atMs).getUTCHours();
++  if (inRange(atMs, calendar.closedWindow)) return { code: 'blackout', eligible: false, date, hour };
++  if (calendar.closedHolidays.includes(date)) return { code: 'holiday_closed', eligible: false, date, hour };
++  if (wd === 6 || wd === 7) return { code: 'weekend', eligible: false, date, hour };
++  const cutoffHour = calendar.eveWindow && inRange(atMs, calendar.eveWindow)
++    ? RULES.eveCutoffHour
++    : (date.endsWith('-12-24') ? RULES.eveCutoffHour : RULES.cutoffHour);
++  const cutoff = hour >= cutoffHour;
++  return { code: cutoff ? 'after_cutoff' : 'before_cutoff', eligible: !cutoff, date, hour };
++}
++
++/** bps percent of a non-negative integer cent amount, rounded half up. */
++function pctHalfUp(cents, bps) {
++  if (!Number.isInteger(cents) || cents < 0 || !Number.isInteger(bps) || bps < 0) {
++    throw new AppError('VALIDATION', 'Percentage operands must be non-negative integers.');
++  }
++  return Math.floor((cents * bps + 5000) / 10000);
++}
++
++/**
++ * quoteBatch({ templateId, quantity, paper?, rush? }, { receivedAt, calendar? })
++ * Complete price breakdown for a batch received at `receivedAt` (epoch ms).
++ */
++function quoteBatch(input, options) {
++  input = input || {};
++  options = options || {};
++  const calendar = options.calendar || buildCalendar(options.receivedAt);
++  const receivedAt = Number.isFinite(options.receivedAt) ? options.receivedAt : calendar.at;
++  if (!Number.isFinite(receivedAt)) throw new AppError('VALIDATION', 'receivedAt must be epoch milliseconds.');
++
++  const template = getTemplate(input.templateId);
++  if (!template) throw new AppError('UNKNOWN_TEMPLATE', `No print template with id "${String(input.templateId)}".`);
++  if (!Number.isInteger(input.quantity) || input.quantity < 1 || input.quantity > template.maxQty) {
++    throw new AppError('VALIDATION', `Quantity for ${template.name} must be a whole number from 1 to ${template.maxQty}.`);
++  }
++  const paper = input.paper === undefined ? PAPER_STOCKS[0] : input.paper;
++  if (!PAPER_STOCKS.includes(paper)) throw new AppError('VALIDATION', `Paper must be one of: ${PAPER_STOCKS.join(', ')}.`);
++  if (input.rush !== undefined && typeof input.rush !== 'boolean') throw new AppError('VALIDATION', 'rush must be true or false.');
++  const rush = input.rush === true;
++
++  // 1. Base sheet set-up plus the unit price of the applicable tier.
++  let tier = template.tiers[0];
++  for (const candidate of template.tiers) if (input.quantity >= candidate.minQty) tier = candidate;
++  const printsCents = tier.unitCents * input.quantity;
++  const subtotalCents = template.baseSheetCents + printsCents;
++
++  // 2. Volume discount: bookmark only, from 1,000 copies, 5% of the subtotal.
++  const volumeDiscountCents = template.id === RULES.discount.templateId && input.quantity >= RULES.discount.minQuantity
++    ? pctHalfUp(subtotalCents, RULES.discount.bps) : 0;
++  const afterDiscountCents = subtotalCents - volumeDiscountCents;
++
++  // 3. Rush fee: 35% of the discounted subtotal in a rush window, else flat late fee.
++  const window = rushWindowAt(receivedAt, calendar);
++  const rushCents = window.eligible ? pctHalfUp(afterDiscountCents, RULES.rushRateBps) : RULES.lateFeeCents;
++  const rushFeeCents = rush ? rushCents : 0;
++  const totalCents = afterDiscountCents + rushFeeCents;
++
++  // 4. Deposit: 50% above $500.00 total, otherwise 10%. Strictly greater.
++  const depositMode = totalCents > RULES.deposit.thresholdCents ? 'high_value' : 'standard';
++  const depositRateBps = depositMode === 'high_value' ? RULES.deposit.highValueBps : RULES.deposit.standardBps;
++  const depositCents = pctHalfUp(totalCents, depositRateBps);
++  const balanceCents = totalCents - depositCents;
++
++  return {
++    templateId: template.id,
++    templateName: template.name,
++    quantity: input.quantity,
++    paper,
++    rush,
++    receivedAt,
++    receivedAtText: formatLocal(receivedAt),
++    calendarYear: calendar.year,
++    baseSheetCents: template.baseSheetCents,
++    sheetsPerBatch: template.sheetsPerBatch,
++    tierMinQty: tier.minQty,
++    unitCents: tier.unitCents,
++    printsCents,
++    subtotalCents,
++    discountApplies: volumeDiscountCents > 0,
++    discountBps: volumeDiscountCents > 0 ? RULES.discount.bps : 0,
++    volumeDiscountCents,
++    afterDiscountCents,
++    rushWindow: { code: window.code, eligible: window.eligible },
++    rushApplies: rush && window.eligible,
++    rushRule: window.eligible ? 'before_cutoff_percent' : 'late_fee_flat',
++    rushRateBps: RULES.rushRateBps,
++    rushCents,
++    rushFeeCents,
++    totalCents,
++    depositMode,
++    depositRateBps,
++    depositCents,
++    balanceCents,
++    sheets: input.quantity * template.sheetsPerBatch,
++  };
++}
++
++module.exports = { RULES, rushWindowAt, buildCalendar, pctHalfUp, quoteBatch };
+diff --git a/initial/workspace/src/server/server.cjs b/solution/workspace/src/server/server.cjs
+index 9c9bc36..555c5d0 100644
+--- a/initial/workspace/src/server/server.cjs
++++ b/solution/workspace/src/server/server.cjs
+@@ -156,6 +156,38 @@ function buildRoutes() {
+     body: desk.resolveTicket(params[0]),
+   }));
+ 
++  // ----- production scheduling routes ----------------------------------------
++  add('POST', /^\/api\/quote$/, ({ desk, body }) => ({ status: 200, body: desk.quoteBatch(body) }));
++
++  add('POST', /^\/api\/stock\/([^/]+)$/, ({ desk, params, body }) => ({
++    status: 200,
++    body: desk.setStock(params[0], body.onHand),
++  }));
++
++  add('POST', /^\/api\/batches$/, ({ desk, body }) => {
++    const result = desk.createBatch(body);
++    return { status: result.created ? 201 : 200, body: result };
++  });
++
++  add('GET', /^\/api\/batches\/([^/]+)$/, ({ desk, params }) => ({ status: 200, body: desk.getBatch(params[0]) }));
++
++  add('PATCH', /^\/api\/batches\/([^/]+)$/, ({ desk, params, body }) => ({
++    status: 200,
++    body: desk.updateBatch(params[0], body),
++  }));
++
++  add('DELETE', /^\/api\/batches\/([^/]+)$/, ({ desk, params }) => ({
++    status: 200,
++    body: desk.deleteBatch(params[0]),
++  }));
++
++  add('POST', /^\/api\/batches\/([^/]+)\/(start|pause|resume|complete|cancel)$/, ({ desk, params, body }) => ({
++    status: 200,
++    body: desk.transitionBatch(params[0], params[1], body),
++  }));
++
++  add('POST', /^\/api\/undo$/, ({ desk }) => ({ status: 200, body: desk.undo() }));
++
+   return routes;
+ }
+ 

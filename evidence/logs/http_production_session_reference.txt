@@ -1,0 +1,28 @@
+POST /api/stock/cotton-rag {"onHand":1000}
+  /api/stock/cotton-rag -> 200 {"paper":"cotton-rag","onHand":1000,"reserved":0,"available":1000}
+POST /api/quote {"templateId":"postcard","quantity":100,"rush":true}
+  /api/quote -> 200 {"templateId":"postcard","templateName":"Postcard","quantity":100,"paper":"cotton-rag","rush":true,"receivedAt":1804669200000,"receivedAtText":"2027-03-10T09:00","calendarYear":2027,"baseSheetCents":7400,"sheetsPerBatch":4,"tierMinQty":100,
+POST /api/batches {"enqueueKey":"trace-1","templateId":"postcard","quantity":100,"paper":"cotton-rag","rush":true}
+  /api/batches -> 201 batch=B-101 status=queued rev=1 sheets=400 totalCents=41715 created=true replayed=false
+POST /api/batches {"enqueueKey":"trace-1","templateId":"postcard","quantity":100,"paper":"cotton-rag","rush":true}
+  /api/batches -> 200 batch=B-101 status=queued rev=1 sheets=400 totalCents=41715 created=false replayed=true
+PATCH /api/batches/B-101 {"quantity":50,"rush":false}
+  /api/batches/B-101 -> 200 batch=B-101 status=queued rev=2 sheets=200 totalCents=20900 created=undefined replayed=undefined
+POST /api/batches/B-101/start {}
+  /api/batches/B-101/start -> 200 batch=B-101 status=in_progress rev=3 sheets=200 totalCents=20900 created=undefined replayed=undefined
+POST /api/batches/B-101/pause {}
+  /api/batches/B-101/pause -> 200 batch=B-101 status=paused rev=4 sheets=200 totalCents=20900 created=undefined replayed=undefined
+POST /api/undo {}
+  /api/undo -> 200 batch=B-101 status=in_progress rev=3 sheets=200 totalCents=20900 created=undefined replayed=undefined
+POST /api/batches/B-101/complete {}
+  /api/batches/B-101/complete -> 200 batch=B-101 status=completed rev=4 sheets=200 totalCents=20900 created=undefined replayed=undefined
+GET /api/state
+  /api/state -> 200 batches=1 cotton-rag={"paper":"cotton-rag","onHand":1000,"reserved":200,"available":800} undo={"type":"batch.transition","batchId":"B-101","atMs":1804669260000}
+POST /api/batches {"enqueueKey":"trace-2","templateId":"broadsheet","quantity":300,"paper":"cotton-rag"}
+  /api/batches -> 409 error.code=INSUFFICIENT_STOCK
+DELETE /api/batches/B-101
+  /api/batches/B-101 -> 409 error.code=ILLEGAL_TRANSITION
+POST /api/undo {}
+  /api/undo -> 200 batch=B-101 status=in_progress rev=3 sheets=200 totalCents=20900 created=undefined replayed=undefined
+POST /api/undo {}
+  /api/undo -> 409 error.code=NOTHING_TO_UNDO

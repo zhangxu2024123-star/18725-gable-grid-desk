@@ -1,0 +1,608 @@
+TAP version 13
+# Subtest: P01 tier selection and base + unit arithmetic
+not ok 1 - P01 tier selection and base + unit arithmetic
+  ---
+  duration_ms: 9.6713
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:66:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.quoteBatch is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:68:19)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.start (node:internal/test_runner/test:944:17)
+    startSubtestAfterBootstrap (node:internal/test_runner/harness:296:17)
+  ...
+# Subtest: P02 bookmark volume discount is 5% of the subtotal from 1000 copies
+not ok 2 - P02 bookmark volume discount is 5% of the subtotal from 1000 copies
+  ---
+  duration_ms: 9.8289
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:92:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.quoteBatch is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:94:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async startSubtestAfterBootstrap (node:internal/test_runner/harness:296:3)
+  ...
+# Subtest: P03 discount applies to bookmark only
+not ok 3 - P03 discount applies to bookmark only
+  ---
+  duration_ms: 8.5305
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:107:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.quoteBatch is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:109:19)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P04 rush window classification (before/after cutoff, eve, weekend, holiday, blackout)
+not ok 4 - P04 rush window classification (before/after cutoff, eve, weekend, holiday, blackout)
+  ---
+  duration_ms: 8.3209
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:117:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.quoteBatch is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    check (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:121:20)
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:125:3)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P05 rush fee is 35% of the discounted subtotal, rounded half up
+not ok 5 - P05 rush fee is 35% of the discounted subtotal, rounded half up
+  ---
+  duration_ms: 8.7983
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:140:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.quoteBatch is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:142:18)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P06 deposit is 50% above $500.00 total, otherwise 10%
+not ok 6 - P06 deposit is 50% above $500.00 total, otherwise 10%
+  ---
+  duration_ms: 8.2763
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:177:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.quoteBatch is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:179:20)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: P07 quote validation rejects bad input and never mutates
+not ok 7 - P07 quote validation rejects bad input and never mutates
+  ---
+  duration_ms: 8.4161
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:209:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:211:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S10 setStock validates, reports availability and records history
+not ok 8 - S10 setStock validates, reports availability and records history
+  ---
+  duration_ms: 8.1289
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:224:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    expected VALIDATION, got undefined: desk.setStock is not a function
+    + actual - expected
+    
+    + undefined
+    - 'VALIDATION'
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 'VALIDATION'
+  operator: 'strictEqual'
+  stack: |-
+    expectCode (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:44:10)
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:226:3)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S11 creating a batch reserves sheets = quantity x sheetsPerBatch
+not ok 9 - S11 creating a batch reserves sheets = quantity x sheetsPerBatch
+  ---
+  duration_ms: 7.0002
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:237:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:239:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S12 insufficient stock rejects cleanly without consuming a batch number or hold
+not ok 10 - S12 insufficient stock rejects cleanly without consuming a batch number or hold
+  ---
+  duration_ms: 8.1477
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:249:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:251:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S13 holds are released on cancel/delete and kept on completion
+not ok 11 - S13 holds are released on cancel/delete and kept on completion
+  ---
+  duration_ms: 6.921
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:264:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:266:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: S14 lowering on-hand below holds blocks new reservations until restocked
+not ok 12 - S14 lowering on-hand below holds blocks new reservations until restocked
+  ---
+  duration_ms: 8.4313
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:283:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:285:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: B20 createBatch builds the full documented batch record
+not ok 13 - B20 createBatch builds the full documented batch record
+  ---
+  duration_ms: 6.991
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:298:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:300:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: B21 enqueueKey replay is idempotent; different request with same key conflicts
+not ok 14 - B21 enqueueKey replay is idempotent; different request with same key conflicts
+  ---
+  duration_ms: 8.5509
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:329:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:331:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: B22 enqueueKey and appointment validation
+not ok 15 - B22 enqueueKey and appointment validation
+  ---
+  duration_ms: 9.7643
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:345:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:347:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: B23 updateBatch rewrites a queued batch and re-balances its paper hold
+not ok 16 - B23 updateBatch rewrites a queued batch and re-balances its paper hold
+  ---
+  duration_ms: 9.2493
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:361:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:363:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: B24 updateBatch / deleteBatch only work on queued batches and known ids
+not ok 17 - B24 updateBatch / deleteBatch only work on queued batches and known ids
+  ---
+  duration_ms: 8.8958
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:392:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:394:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: B25 state survives a restart and returned objects cannot mutate the store
+not ok 18 - B25 state survives a restart and returned objects cannot mutate the store
+  ---
+  duration_ms: 11.5854
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:412:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:416:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M30 legal press transitions walk the status graph
+not ok 19 - M30 legal press transitions walk the status graph
+  ---
+  duration_ms: 10.3815
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:447:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:449:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M31 illegal transitions and unknown actions are refused
+not ok 20 - M31 illegal transitions and unknown actions are refused
+  ---
+  duration_ms: 9.0298
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:486:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:488:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M32 one press: a second batch cannot start while another is running or paused
+not ok 21 - M32 one press: a second batch cannot start while another is running or paused
+  ---
+  duration_ms: 7.0622
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:515:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:517:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M33 work time counts only press time, never paused gaps
+not ok 22 - M33 work time counts only press time, never paused gaps
+  ---
+  duration_ms: 6.8986
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:538:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:540:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: M34 cancel reason validation and revision log entries
+not ok 23 - M34 cancel reason validation and revision log entries
+  ---
+  duration_ms: 6.5211
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:561:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:563:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: U40 undo createBatch removes the batch, releases its hold and restores the number
+not ok 24 - U40 undo createBatch removes the batch, releases its hold and restores the number
+  ---
+  duration_ms: 7.391
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:582:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:584:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: U41 undo updateBatch restores the previous request, hold and revision
+not ok 25 - U41 undo updateBatch restores the previous request, hold and revision
+  ---
+  duration_ms: 6.4994
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:612:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:614:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: U42 undo deleteBatch restores the batch and its hold; one level only
+not ok 26 - U42 undo deleteBatch restores the batch and its hold; one level only
+  ---
+  duration_ms: 7.7056
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:634:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:636:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: U43 undo press actions: pause/complete/cancel revert; start cannot be undone
+not ok 27 - U43 undo press actions: pause/complete/cancel revert; start cannot be undone
+  ---
+  duration_ms: 7.1702
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:658:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:660:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: U44 undo is one level deep; start cannot be undone but resume can
+not ok 28 - U44 undo is one level deep; start cannot be undone but resume can
+  ---
+  duration_ms: 8.4153
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:691:1'
+  failureType: 'testCodeFailure'
+  error: 'desk.setStock is not a function'
+  code: 'ERR_TEST_FAILURE'
+  name: 'TypeError'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:693:8)
+    Test.runInAsyncScope (node:async_hooks:214:14)
+    Test.run (node:internal/test_runner/test:1047:25)
+    Test.processPendingSubtests (node:internal/test_runner/test:744:18)
+    Test.postRun (node:internal/test_runner/test:1173:19)
+    Test.run (node:internal/test_runner/test:1101:12)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: L50 legacy ledger behaviour is preserved end to end
+ok 29 - L50 legacy ledger behaviour is preserved end to end
+  ---
+  duration_ms: 49.2597
+  type: 'test'
+  ...
+# Subtest: H60 HTTP production routes work through the real local host server
+not ok 30 - H60 HTTP production routes work through the real local host server
+  ---
+  duration_ms: 103.9154
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:743:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    404 !== 200
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 200
+  actual: 404
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:750:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: H61 HTTP error mapping for production routes (400/404/409)
+not ok 31 - H61 HTTP error mapping for production routes (400/404/409)
+  ---
+  duration_ms: 20.772
+  type: 'test'
+  location: 'C:\\Users\\ZhangXu\\Documents\\deepseek-harness\\default-workspace\\b2_20261229_pm\\18725\\_scratch\\gg_verify_xn3xbo7y\\pkg\\test\\gg_production_eval_test.cjs:809:1'
+  failureType: 'testCodeFailure'
+  error: |-
+    Expected values to be strictly equal:
+    
+    404 !== 409
+    
+  code: 'ERR_ASSERTION'
+  name: 'AssertionError'
+  expected: 409
+  actual: 404
+  operator: 'strictEqual'
+  stack: |-
+    TestContext.<anonymous> (C:\Users\ZhangXu\Documents\deepseek-harness\default-workspace\b2_20261229_pm\18725\_scratch\gg_verify_xn3xbo7y\pkg\test\gg_production_eval_test.cjs:815:12)
+    process.processTicksAndRejections (node:internal/process/task_queues:103:5)
+    async Test.run (node:internal/test_runner/test:1054:7)
+    async Test.processPendingSubtests (node:internal/test_runner/test:744:7)
+  ...
+# Subtest: H62 legacy HTTP routes still behave exactly as before
+ok 32 - H62 legacy HTTP routes still behave exactly as before
+  ---
+  duration_ms: 3124.6287
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 2
+# fail 30
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 3754.4487

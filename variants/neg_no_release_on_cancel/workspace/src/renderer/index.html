@@ -1,0 +1,280 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Gable &amp; Grid — Letterpress Desk</title>
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <div class="press-frame">
+    <header class="masthead">
+      <div class="brand">
+        <svg class="mark" viewBox="0 0 56 56" role="img" aria-label="Gable and Grid press mark">
+          <rect x="2" y="2" width="52" height="52" rx="4" fill="#1f3d36"/>
+          <path d="M10 38 L28 12 L46 38" fill="none" stroke="#f4ecdf" stroke-width="3.2" stroke-linejoin="round"/>
+          <path d="M16 44 H40 M22 48 H34" stroke="#c8502d" stroke-width="3" stroke-linecap="round"/>
+          <circle cx="28" cy="31" r="4.2" fill="#e2b65c"/>
+        </svg>
+        <div>
+          <h1>Gable <span class="amp">&amp;</span> Grid</h1>
+          <p class="tagline">Letterpress job desk · Est. a fictional year</p>
+        </div>
+      </div>
+      <nav class="tabs" aria-label="Workstation sections">
+        <button type="button" class="tab is-active" data-tab="ledger" id="tab-ledger" aria-controls="panel-ledger" aria-selected="true">Job ledger</button>
+        <button type="button" class="tab" data-tab="tickets" id="tab-tickets" aria-controls="panel-tickets" aria-selected="false">Desk tickets</button>
+        <button type="button" class="tab" data-tab="production" id="tab-production" aria-controls="panel-production" aria-selected="false">Production schedule</button>
+      </nav>
+      <div class="desk-clock">
+        <span class="clock-label">Shop clock</span>
+        <span id="today-label" class="clock-value">loading…</span>
+        <button type="button" id="refresh-btn" class="btn btn-ghost" title="Reload the desk state from disk">Refresh</button>
+      </div>
+    </header>
+
+    <div id="error-banner" class="banner banner-error" role="alert" hidden>
+      <strong>Could not complete that action.</strong>
+      <span id="error-message"></span>
+      <button type="button" id="error-dismiss" class="banner-dismiss" aria-label="Dismiss error">×</button>
+    </div>
+    <div id="notice-banner" class="banner banner-notice" role="status" hidden>
+      <span id="notice-message"></span>
+      <button type="button" id="notice-dismiss" class="banner-dismiss" aria-label="Dismiss notice">×</button>
+    </div>
+
+    <main>
+      <!-- ============================== JOB LEDGER ============================== -->
+      <section id="panel-ledger" class="panel is-active" role="tabpanel" aria-labelledby="tab-ledger">
+        <div class="panel-head">
+          <div>
+            <h2>Job ledger</h2>
+            <p class="lede">Every plate that passes over the counter. Quoted prices are locked when a job is entered.</p>
+          </div>
+          <div class="head-actions">
+            <div class="chip"><span class="chip-label">Open jobs</span><strong id="ledger-open-count">0</strong></div>
+            <button type="button" id="new-job-btn" class="btn btn-primary">+ New job</button>
+          </div>
+        </div>
+
+        <div class="ledger-layout">
+          <form id="job-form" class="card form-card" novalidate aria-labelledby="job-form-title">
+            <h3 id="job-form-title">Enter a print job</h3>
+            <div class="field-grid">
+              <label class="field">
+                <span>Customer</span>
+                <input id="job-customer" name="customer" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Hollowmere Book Club" required>
+              </label>
+              <label class="field">
+                <span>Job title</span>
+                <input id="job-title" name="title" type="text" maxlength="80" autocomplete="off" placeholder="e.g. Spring reading list" required>
+              </label>
+              <label class="field">
+                <span>Template</span>
+                <select id="job-template" name="templateId"></select>
+              </label>
+              <label class="field">
+                <span>Quantity</span>
+                <input id="job-quantity" name="quantity" type="number" min="1" step="1" value="100" inputmode="numeric" required>
+              </label>
+              <label class="field">
+                <span>Paper stock</span>
+                <select id="job-paper" name="paper"></select>
+              </label>
+              <label class="field">
+                <span>Due date <small>(optional)</small></span>
+                <input id="job-due" name="dueDate" type="datetime-local" step="60">
+              </label>
+            </div>
+            <p class="quote-line" id="job-quote-preview" aria-live="polite">Quote: —</p>
+            <div id="job-form-error" class="form-error" role="alert" hidden></div>
+            <div class="form-actions">
+              <button type="submit" id="job-submit" class="btn btn-primary">Add job to ledger</button>
+              <button type="reset" id="job-reset" class="btn btn-ghost">Clear form</button>
+            </div>
+          </form>
+
+          <div class="card table-card">
+            <h3>Jobs on the books <span class="muted" id="jobs-count"></span></h3>
+            <div class="table-scroll">
+              <table class="ledger-table" aria-describedby="jobs-note">
+                <thead>
+                  <tr>
+                    <th scope="col">Job</th>
+                    <th scope="col">Customer / title</th>
+                    <th scope="col">Spec</th>
+                    <th scope="col">Due</th>
+                    <th scope="col" class="num">Quote</th>
+                    <th scope="col">Status</th>
+                    <th scope="col"><span class="sr-only">Actions</span></th>
+                  </tr>
+                </thead>
+                <tbody id="jobs-body"></tbody>
+              </table>
+            </div>
+            <p id="jobs-empty" class="empty-state" hidden>No print jobs yet. Enter the first one on the left — it will appear here immediately.</p>
+            <p id="jobs-note" class="fine-print">Withdrawing a job keeps it in the ledger as <em>cancelled</em>; numbers are never reused.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================== DESK TICKETS ============================== -->
+      <section id="panel-tickets" class="panel" role="tabpanel" aria-labelledby="tab-tickets" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Desk tickets</h2>
+            <p class="lede">Proofs to check, calls to return, notes for the next shift. Pin the ones nobody may miss.</p>
+          </div>
+          <div class="chip"><span class="chip-label">Unresolved</span><strong id="tickets-open-count">0</strong></div>
+        </div>
+
+        <div class="tickets-layout">
+          <form id="ticket-form" class="card form-card" novalidate aria-labelledby="ticket-form-title">
+            <h3 id="ticket-form-title">Leave a ticket</h3>
+            <div class="field-grid">
+              <label class="field">
+                <span>Kind</span>
+                <select id="ticket-kind" name="kind">
+                  <option value="note">Note</option>
+                  <option value="proof">Proof check</option>
+                  <option value="call">Call back</option>
+                </select>
+              </label>
+              <label class="field">
+                <span>About which job? <small>(optional)</small></span>
+                <select id="ticket-job" name="jobId"><option value="">— General desk ticket —</option></select>
+              </label>
+              <label class="field field-wide">
+                <span>Ticket text</span>
+                <textarea id="ticket-text" name="text" rows="3" maxlength="500" placeholder="e.g. Second proof of the book club list is on the drying rack" required></textarea>
+              </label>
+              <label class="check-field field-wide">
+                <input id="ticket-pinned" name="pinned" type="checkbox">
+                <span>Pin this ticket to the top of the list</span>
+              </label>
+            </div>
+            <div id="ticket-form-error" class="form-error" role="alert" hidden></div>
+            <div class="form-actions">
+              <button type="submit" id="ticket-submit" class="btn btn-primary">Pin to the board</button>
+            </div>
+          </form>
+
+          <div class="card list-card">
+            <h3>Tickets on the board</h3>
+            <ul id="tickets-list" class="tickets-list" aria-live="polite"></ul>
+            <p id="tickets-empty" class="empty-state" hidden>Nothing pinned to the board. Tickets you leave will show up here.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- ============================== PRODUCTION ============================== -->
+      <section id="panel-production" class="panel" role="tabpanel" aria-labelledby="tab-production" hidden>
+        <div class="panel-head">
+          <div>
+            <h2>Production schedule</h2>
+            <p class="lede">Bundle jobs into print batches, quote and reserve paper, then run them through the press.</p>
+          </div>
+          <div class="head-actions">
+            <div class="chip"><span class="chip-label">Batches</span><strong id="batch-count">0</strong></div>
+            <button type="button" id="undo-btn" class="btn btn-ghost" disabled>Undo last change</button>
+          </div>
+        </div>
+
+        <div id="production-empty" class="card empty-state" hidden>
+          <h3>The schedule is empty</h3>
+          <p>No print batches yet. Build the first one with the form below: pick a template and quantity, choose the paper, tick rush if the date needs it, and reserve it with an enqueue key.</p>
+        </div>
+
+        <div class="production-layout">
+          <form id="batch-form" class="card form-card" novalidate aria-labelledby="batch-form-title">
+            <h3 id="batch-form-title">New print batch</h3>
+            <div class="field-grid">
+              <label class="field">
+                <span>Template</span>
+                <select id="batch-template" name="templateId"></select>
+              </label>
+              <label class="field">
+                <span>Quantity</span>
+                <input id="batch-quantity" name="quantity" type="number" min="1" step="1" value="100" inputmode="numeric" required>
+              </label>
+              <label class="field">
+                <span>Paper stock</span>
+                <select id="batch-paper" name="paper"></select>
+              </label>
+              <label class="field">
+                <span>Enqueue key</span>
+                <input id="batch-enqueue-key" name="enqueueKey" type="text" maxlength="80" autocomplete="off" placeholder="e.g. spring-list-run" required>
+              </label>
+              <label class="check-field field-wide">
+                <input id="batch-rush" name="rush" type="checkbox">
+                <span>Rush this batch through the holiday &amp; cut-off calendar</span>
+              </label>
+            </div>
+
+            <div class="quote-slip" aria-live="polite" aria-atomic="true">
+              <div class="quote-row"><span>Sheet set-up &amp; make-ready</span><span id="quote-base">—</span></div>
+              <div class="quote-row"><span>Print run <small id="quote-prints-detail"></small></span><span id="quote-prints">—</span></div>
+              <div class="quote-row quote-subtotal"><span>Subtotal</span><span id="quote-subtotal">—</span></div>
+              <div class="quote-row"><span>Rush fee <small id="quote-rush-detail"></small></span><span id="quote-rush">—</span></div>
+              <div class="quote-row"><span>Volume discount</span><span id="quote-discount">—</span></div>
+              <div class="quote-row quote-total"><span>Batch total</span><span id="quote-total">—</span></div>
+              <div class="quote-row quote-deposit"><span>Deposit due today</span><span><span id="quote-deposit-mode"></span> <strong id="quote-deposit">—</strong></span></div>
+              <div class="quote-row quote-paper"><span>Paper &amp; sheets reserved</span><span id="quote-paper-usage">—</span></div>
+            </div>
+            <div id="batch-form-error" class="form-error" role="alert" hidden></div>
+            <div class="form-actions">
+              <button type="submit" id="batch-submit" class="btn btn-primary">Create batch</button>
+              <button type="button" id="batch-cancel-edit" class="btn btn-ghost" hidden>Cancel edit</button>
+            </div>
+          </form>
+
+          <div class="production-side">
+            <div class="card stock-card">
+              <h3>Paper stock</h3>
+              <ul id="stock-list" class="stock-list"></ul>
+              <p class="fine-print">Sheets reserved by a batch are held while it waits, runs or is paused, and released if it is cancelled or sent back to edits.</p>
+            </div>
+            <div class="card history-card">
+              <h3>Change ledger</h3>
+              <ol id="history-list" class="history-list" aria-live="polite"></ol>
+              <p id="history-empty" class="empty-state" hidden>No changes recorded on this desk yet.</p>
+            </div>
+          </div>
+        </div>
+
+        <section class="queue-section" aria-labelledby="queue-title">
+          <h3 id="queue-title">Queue board</h3>
+          <div class="queue-board" id="queue-board">
+            <div class="queue-column" data-column="queued">
+              <header><h4>Queued</h4><span class="queue-count" data-count>0</span></header>
+              <div class="queue-cards"></div>
+            </div>
+            <div class="queue-column" data-column="in_progress">
+              <header><h4>On the press</h4><span class="queue-count" data-count>0</span></header>
+              <div class="queue-cards"></div>
+            </div>
+            <div class="queue-column" data-column="paused">
+              <header><h4>Paused</h4><span class="queue-count" data-count>0</span></header>
+              <div class="queue-cards"></div>
+            </div>
+            <div class="queue-column" data-column="completed">
+              <header><h4>Completed</h4><span class="queue-count" data-count>0</span></header>
+              <div class="queue-cards"></div>
+            </div>
+            <div class="queue-column queue-column-closed" data-column="cancelled">
+              <header><h4>Cancelled</h4><span class="queue-count" data-count>0</span></header>
+              <div class="queue-cards"></div>
+            </div>
+          </div>
+        </section>
+      </section>
+    </main>
+
+    <footer class="colophon">
+      <span>Gable &amp; Grid Letterpress Desk v1.0</span>
+      <span>Offline workstation · all parties, prices and stock are fictional</span>
+    </footer>
+  </div>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

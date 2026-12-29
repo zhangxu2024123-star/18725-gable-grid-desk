@@ -1,0 +1,202 @@
+TAP version 13
+# Subtest: P01 tier selection and base + unit arithmetic
+ok 1 - P01 tier selection and base + unit arithmetic
+  ---
+  duration_ms: 11.6887
+  type: 'test'
+  ...
+# Subtest: P02 bookmark volume discount is 5% of the subtotal from 1000 copies
+ok 2 - P02 bookmark volume discount is 5% of the subtotal from 1000 copies
+  ---
+  duration_ms: 6.8577
+  type: 'test'
+  ...
+# Subtest: P03 discount applies to bookmark only
+ok 3 - P03 discount applies to bookmark only
+  ---
+  duration_ms: 7.369
+  type: 'test'
+  ...
+# Subtest: P04 rush window classification (before/after cutoff, eve, weekend, holiday, blackout)
+ok 4 - P04 rush window classification (before/after cutoff, eve, weekend, holiday, blackout)
+  ---
+  duration_ms: 100.249
+  type: 'test'
+  ...
+# Subtest: P05 rush fee is 35% of the discounted subtotal, rounded half up
+ok 5 - P05 rush fee is 35% of the discounted subtotal, rounded half up
+  ---
+  duration_ms: 13.8497
+  type: 'test'
+  ...
+# Subtest: P06 deposit is 50% above $500.00 total, otherwise 10%
+ok 6 - P06 deposit is 50% above $500.00 total, otherwise 10%
+  ---
+  duration_ms: 8.1159
+  type: 'test'
+  ...
+# Subtest: P07 quote validation rejects bad input and never mutates
+ok 7 - P07 quote validation rejects bad input and never mutates
+  ---
+  duration_ms: 15.5364
+  type: 'test'
+  ...
+# Subtest: S10 setStock validates, reports availability and records history
+ok 8 - S10 setStock validates, reports availability and records history
+  ---
+  duration_ms: 14.8449
+  type: 'test'
+  ...
+# Subtest: S11 creating a batch reserves sheets = quantity x sheetsPerBatch
+ok 9 - S11 creating a batch reserves sheets = quantity x sheetsPerBatch
+  ---
+  duration_ms: 21.4439
+  type: 'test'
+  ...
+# Subtest: S12 insufficient stock rejects cleanly without consuming a batch number or hold
+ok 10 - S12 insufficient stock rejects cleanly without consuming a batch number or hold
+  ---
+  duration_ms: 26.6806
+  type: 'test'
+  ...
+# Subtest: S13 holds are released on cancel/delete and kept on completion
+ok 11 - S13 holds are released on cancel/delete and kept on completion
+  ---
+  duration_ms: 53.3912
+  type: 'test'
+  ...
+# Subtest: S14 lowering on-hand below holds blocks new reservations until restocked
+ok 12 - S14 lowering on-hand below holds blocks new reservations until restocked
+  ---
+  duration_ms: 37.1509
+  type: 'test'
+  ...
+# Subtest: B20 createBatch builds the full documented batch record
+ok 13 - B20 createBatch builds the full documented batch record
+  ---
+  duration_ms: 19.7774
+  type: 'test'
+  ...
+# Subtest: B21 enqueueKey replay is idempotent; different request with same key conflicts
+ok 14 - B21 enqueueKey replay is idempotent; different request with same key conflicts
+  ---
+  duration_ms: 27.9426
+  type: 'test'
+  ...
+# Subtest: B22 enqueueKey and appointment validation
+ok 15 - B22 enqueueKey and appointment validation
+  ---
+  duration_ms: 18.0986
+  type: 'test'
+  ...
+# Subtest: B23 updateBatch rewrites a queued batch and re-balances its paper hold
+ok 16 - B23 updateBatch rewrites a queued batch and re-balances its paper hold
+  ---
+  duration_ms: 39.2085
+  type: 'test'
+  ...
+# Subtest: B24 updateBatch / deleteBatch only work on queued batches and known ids
+ok 17 - B24 updateBatch / deleteBatch only work on queued batches and known ids
+  ---
+  duration_ms: 43.6875
+  type: 'test'
+  ...
+# Subtest: B25 state survives a restart and returned objects cannot mutate the store
+ok 18 - B25 state survives a restart and returned objects cannot mutate the store
+  ---
+  duration_ms: 43.2981
+  type: 'test'
+  ...
+# Subtest: M30 legal press transitions walk the status graph
+ok 19 - M30 legal press transitions walk the status graph
+  ---
+  duration_ms: 56.0364
+  type: 'test'
+  ...
+# Subtest: M31 illegal transitions and unknown actions are refused
+ok 20 - M31 illegal transitions and unknown actions are refused
+  ---
+  duration_ms: 70.7717
+  type: 'test'
+  ...
+# Subtest: M32 one press: a second batch cannot start while another is running or paused
+ok 21 - M32 one press: a second batch cannot start while another is running or paused
+  ---
+  duration_ms: 73.6006
+  type: 'test'
+  ...
+# Subtest: M33 work time counts only press time, never paused gaps
+ok 22 - M33 work time counts only press time, never paused gaps
+  ---
+  duration_ms: 55.4867
+  type: 'test'
+  ...
+# Subtest: M34 cancel reason validation and revision log entries
+ok 23 - M34 cancel reason validation and revision log entries
+  ---
+  duration_ms: 24.3722
+  type: 'test'
+  ...
+# Subtest: U40 undo createBatch removes the batch, releases its hold and restores the number
+ok 24 - U40 undo createBatch removes the batch, releases its hold and restores the number
+  ---
+  duration_ms: 60.8922
+  type: 'test'
+  ...
+# Subtest: U41 undo updateBatch restores the previous request, hold and revision
+ok 25 - U41 undo updateBatch restores the previous request, hold and revision
+  ---
+  duration_ms: 34.8191
+  type: 'test'
+  ...
+# Subtest: U42 undo deleteBatch restores the batch and its hold; one level only
+ok 26 - U42 undo deleteBatch restores the batch and its hold; one level only
+  ---
+  duration_ms: 47.4867
+  type: 'test'
+  ...
+# Subtest: U43 undo press actions: pause/complete/cancel revert; start cannot be undone
+ok 27 - U43 undo press actions: pause/complete/cancel revert; start cannot be undone
+  ---
+  duration_ms: 59.3181
+  type: 'test'
+  ...
+# Subtest: U44 undo is one level deep; start cannot be undone but resume can
+ok 28 - U44 undo is one level deep; start cannot be undone but resume can
+  ---
+  duration_ms: 60.5749
+  type: 'test'
+  ...
+# Subtest: L50 legacy ledger behaviour is preserved end to end
+ok 29 - L50 legacy ledger behaviour is preserved end to end
+  ---
+  duration_ms: 40.5225
+  type: 'test'
+  ...
+# Subtest: H60 HTTP production routes work through the real local host server
+ok 30 - H60 HTTP production routes work through the real local host server
+  ---
+  duration_ms: 226.2738
+  type: 'test'
+  ...
+# Subtest: H61 HTTP error mapping for production routes (400/404/409)
+ok 31 - H61 HTTP error mapping for production routes (400/404/409)
+  ---
+  duration_ms: 78.2488
+  type: 'test'
+  ...
+# Subtest: H62 legacy HTTP routes still behave exactly as before
+ok 32 - H62 legacy HTTP routes still behave exactly as before
+  ---
+  duration_ms: 3140.0742
+  type: 'test'
+  ...
+1..32
+# tests 32
+# suites 0
+# pass 32
+# fail 0
+# cancelled 0
+# skipped 0
+# todo 0
+# duration_ms 4786.2927

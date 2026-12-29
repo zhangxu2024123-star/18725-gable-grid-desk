@@ -1,0 +1,303 @@
+{
+  "schema": "gable-grid-matrix-v1",
+  "order": 18725,
+  "updated_utc": "2026-12-29T08:53:49Z",
+  "runs": [
+    {
+      "name": "initial",
+      "expected": "REJECTED",
+      "verdict": "REJECTED",
+      "passed": 2,
+      "total": 32,
+      "failed": 30,
+      "not_run": 0,
+      "by_group": {
+        "pricing": {
+          "passed": 0,
+          "total": 7
+        },
+        "stock": {
+          "passed": 0,
+          "total": 5
+        },
+        "batch": {
+          "passed": 0,
+          "total": 6
+        },
+        "press": {
+          "passed": 0,
+          "total": 5
+        },
+        "undo": {
+          "passed": 0,
+          "total": 5
+        },
+        "legacy": {
+          "passed": 1,
+          "total": 1
+        },
+        "http": {
+          "passed": 1,
+          "total": 3
+        }
+      },
+      "seconds": 3.97,
+      "report": "reports/initial.json",
+      "log": "evidence/logs/initial.log",
+      "failed_ids": [
+        "P01",
+        "P02",
+        "P03",
+        "P04",
+        "P05",
+        "P06",
+        "P07",
+        "S10",
+        "S11",
+        "S12",
+        "S13",
+        "S14",
+        "B20",
+        "B21",
+        "B22",
+        "B23",
+        "B24",
+        "B25",
+        "M30",
+        "M31",
+        "M32",
+        "M33",
+        "M34",
+        "U40",
+        "U41",
+        "U42",
+        "U43",
+        "U44",
+        "H60",
+        "H61"
+      ]
+    },
+    {
+      "name": "reference",
+      "expected": "ACCEPTED",
+      "verdict": "ACCEPTED",
+      "passed": 32,
+      "total": 32,
+      "failed": 0,
+      "not_run": 0,
+      "by_group": {
+        "pricing": {
+          "passed": 7,
+          "total": 7
+        },
+        "stock": {
+          "passed": 5,
+          "total": 5
+        },
+        "batch": {
+          "passed": 6,
+          "total": 6
+        },
+        "press": {
+          "passed": 5,
+          "total": 5
+        },
+        "undo": {
+          "passed": 5,
+          "total": 5
+        },
+        "legacy": {
+          "passed": 1,
+          "total": 1
+        },
+        "http": {
+          "passed": 3,
+          "total": 3
+        }
+      },
+      "seconds": 5.0,
+      "report": "reports/reference.json",
+      "log": "evidence/logs/reference.log",
+      "failed_ids": []
+    },
+    {
+      "name": "alternative",
+      "expected": "ACCEPTED",
+      "verdict": "ACCEPTED",
+      "passed": 32,
+      "total": 32,
+      "failed": 0,
+      "not_run": 0,
+      "by_group": {
+        "pricing": {
+          "passed": 7,
+          "total": 7
+        },
+        "stock": {
+          "passed": 5,
+          "total": 5
+        },
+        "batch": {
+          "passed": 6,
+          "total": 6
+        },
+        "press": {
+          "passed": 5,
+          "total": 5
+        },
+        "undo": {
+          "passed": 5,
+          "total": 5
+        },
+        "legacy": {
+          "passed": 1,
+          "total": 1
+        },
+        "http": {
+          "passed": 3,
+          "total": 3
+        }
+      },
+      "seconds": 5.04,
+      "report": "reports/alternative.json",
+      "log": "evidence/logs/alternative.log",
+      "failed_ids": []
+    },
+    {
+      "name": "neg_no_release_on_cancel",
+      "expected": "REJECTED",
+      "verdict": "REJECTED",
+      "passed": 30,
+      "total": 32,
+      "failed": 2,
+      "not_run": 0,
+      "by_group": {
+        "pricing": {
+          "passed": 7,
+          "total": 7
+        },
+        "stock": {
+          "passed": 4,
+          "total": 5
+        },
+        "batch": {
+          "passed": 6,
+          "total": 6
+        },
+        "press": {
+          "passed": 5,
+          "total": 5
+        },
+        "undo": {
+          "passed": 4,
+          "total": 5
+        },
+        "legacy": {
+          "passed": 1,
+          "total": 1
+        },
+        "http": {
+          "passed": 3,
+          "total": 3
+        }
+      },
+      "seconds": 4.97,
+      "report": "reports/neg_no_release_on_cancel.json",
+      "log": "evidence/logs/neg_no_release_on_cancel.log",
+      "failed_ids": [
+        "S13",
+        "U43"
+      ]
+    },
+    {
+      "name": "neg_no_press_lock",
+      "expected": "REJECTED",
+      "verdict": "REJECTED",
+      "passed": 31,
+      "total": 32,
+      "failed": 1,
+      "not_run": 0,
+      "by_group": {
+        "pricing": {
+          "passed": 7,
+          "total": 7
+        },
+        "stock": {
+          "passed": 5,
+          "total": 5
+        },
+        "batch": {
+          "passed": 6,
+          "total": 6
+        },
+        "press": {
+          "passed": 4,
+          "total": 5
+        },
+        "undo": {
+          "passed": 5,
+          "total": 5
+        },
+        "legacy": {
+          "passed": 1,
+          "total": 1
+        },
+        "http": {
+          "passed": 3,
+          "total": 3
+        }
+      },
+      "seconds": 4.98,
+      "report": "reports/neg_no_press_lock.json",
+      "log": "evidence/logs/neg_no_press_lock.log",
+      "failed_ids": [
+        "M32"
+      ]
+    },
+    {
+      "name": "neg_rush_on_subtotal",
+      "expected": "REJECTED",
+      "verdict": "REJECTED",
+      "passed": 31,
+      "total": 32,
+      "failed": 1,
+      "not_run": 0,
+      "by_group": {
+        "pricing": {
+          "passed": 6,
+          "total": 7
+        },
+        "stock": {
+          "passed": 5,
+          "total": 5
+        },
+        "batch": {
+          "passed": 6,
+          "total": 6
+        },
+        "press": {
+          "passed": 5,
+          "total": 5
+        },
+        "undo": {
+          "passed": 5,
+          "total": 5
+        },
+        "legacy": {
+          "passed": 1,
+          "total": 1
+        },
+        "http": {
+          "passed": 3,
+          "total": 3
+        }
+      },
+      "seconds": 5.01,
+      "report": "reports/neg_rush_on_subtotal.json",
+      "log": "evidence/logs/neg_rush_on_subtotal.log",
+      "failed_ids": [
+        "P05"
+      ]
+    }
+  ]
+}

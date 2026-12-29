@@ -1,0 +1,28 @@
+POST /api/stock/cotton-rag {"onHand":1000}
+  /api/stock/cotton-rag -> 404 error.code=NOT_FOUND
+POST /api/quote {"templateId":"postcard","quantity":100,"rush":true}
+  /api/quote -> 404 error.code=NOT_FOUND
+POST /api/batches {"enqueueKey":"trace-1","templateId":"postcard","quantity":100,"paper":"cotton-rag","rush":true}
+  /api/batches -> 404 error.code=NOT_FOUND
+POST /api/batches {"enqueueKey":"trace-1","templateId":"postcard","quantity":100,"paper":"cotton-rag","rush":true}
+  /api/batches -> 404 error.code=NOT_FOUND
+PATCH /api/batches/B-101 {"quantity":50,"rush":false}
+  /api/batches/B-101 -> 404 error.code=NOT_FOUND
+POST /api/batches/B-101/start {}
+  /api/batches/B-101/start -> 404 error.code=NOT_FOUND
+POST /api/batches/B-101/pause {}
+  /api/batches/B-101/pause -> 404 error.code=NOT_FOUND
+POST /api/undo {}
+  /api/undo -> 404 error.code=NOT_FOUND
+POST /api/batches/B-101/complete {}
+  /api/batches/B-101/complete -> 404 error.code=NOT_FOUND
+GET /api/state
+  /api/state -> 200 {"nextJobNumber":1,"jobs":[],"tickets":[],"batches":[],"stock":{},"history":[],"updatedAt":""}
+POST /api/batches {"enqueueKey":"trace-2","templateId":"broadsheet","quantity":300,"paper":"cotton-rag"}
+  /api/batches -> 404 error.code=NOT_FOUND
+DELETE /api/batches/B-101
+  /api/batches/B-101 -> 404 error.code=NOT_FOUND
+POST /api/undo {}
+  /api/undo -> 404 error.code=NOT_FOUND
+POST /api/undo {}
+  /api/undo -> 404 error.code=NOT_FOUND

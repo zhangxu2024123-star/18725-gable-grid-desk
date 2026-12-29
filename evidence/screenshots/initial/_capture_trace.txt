@@ -1,0 +1,11 @@
+server http://127.0.0.1:53870
+POST /api/jobs -> 201 J-1001 total 30900
+POST /api/jobs -> 201 J-1002
+POST /api/tickets -> 201 T-0001
+POST /api/jobs/J-1002/cancel -> 200 cancelled
+title="Gable & Grid — Letterpress Desk"
+bodyText="Gable & Grid\n\nLETTERPRESS JOB DESK · EST. A FICTIONAL YEAR\n\nJob ledger\nDesk tickets\nProduction schedule\nSHOP CLOCK\n2027-03-10T09:00\nRefresh\nJob ledger\n\nEvery plate that passes over the counter. Quoted prices are locked when a job is entered.\n\nOPEN JOBS\n1\n+ New job\nEnter a print job\nCustomer\nJob title\nTemplate\nPostcard — $74.00 set-up\nBroadsheet — $108.00 set-up\nBookmark — $48.00 set-up\nQuantity\nPa"
+saved 01_desk_overview.png
+controls=["Job ledger","Desk tickets","Production schedule","Refresh","×","×","+ New job","Add job to ledger","Clear form","Withdraw","Pin to the board","Mark resolved","Undo last change","Create batch","Cancel edit"]
+saved 02_tickets_view.png
+consoleErrors=["Failed to load resource: the server responded with a status of 404 (Not Found)"]
